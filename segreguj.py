@@ -57,6 +57,7 @@ import sys
 import textwrap
 import threading
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -278,10 +279,11 @@ def read_gold(path: Path | None, prompt: Prompt) -> dict[str, dict]:
 
 def plain(value) -> str:
     """Mail previews come HTML-escaped (`&amp;`, `&#39;`) and padded with invisible
-    characters. The model reads text, not markup."""
+    characters. The model reads text, not markup. Control characters go too: a sender
+    could use them to repaint the terminal."""
     text = html.unescape(str(value or ""))
-    text = INVISIBLE_RE.sub("", text)
-    return " ".join(text.split())
+    text = " ".join(INVISIBLE_RE.sub("", text).split())
+    return "".join(char for char in text if unicodedata.category(char) not in ("Cc", "Cf"))
 
 
 def build_state(message: dict) -> str:

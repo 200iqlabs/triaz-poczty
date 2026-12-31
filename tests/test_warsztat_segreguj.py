@@ -658,3 +658,11 @@ def test_a_mail_nobody_answered_is_refused(tmp_path, capsys):
     one = write_jsonl(tmp_path / "jeden.jsonl", sg.read_jsonl(Path(SAVED_RUN), "odpowiedzi")[:1])
     assert sg.main(["mail", "demo-53", "--odpowiedzi", str(one)]) == sg.EXIT_REFUSED
     assert "demo-53" in capsys.readouterr().err
+
+
+def test_plain_drops_terminal_control_characters():
+    hostile = "Faktura\x1b[2J\x1b]0;tytul\x07 &#27;[31m\x9b1m\u202eabc"
+    cleaned = sg.plain(hostile)
+    assert not any(char in cleaned for char in "\x1b\x07\x9b\u202e")
+    assert cleaned.startswith("Faktura")
+    assert sg.plain("Zażółć  gęślą\n jaźń &amp; 5 €") == "Zażółć gęślą jaźń & 5 €"
