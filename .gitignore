@@ -1,0 +1,10 @@
+# Answers of live runs. The two rehearsal files for the workshop are tracked.
+odpowiedzi*.jsonl
+!odpowiedzi-proba.jsonl
+!odpowiedzi-jev.jsonl
+!odpowiedzi-poprawione.jsonl
+!odpowiedzi-nowe.jsonl
+# Your own mail, your grades and your certificate never leave this folder.
+moja/
+czasy-pokazu.txt
+raport*.md
