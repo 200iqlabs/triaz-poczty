@@ -46,7 +46,7 @@ CLEAR = "\033[H\033[2J\033[3J"      # with the scrollback: scrolling up must not
 
 @dataclass(frozen=True)
 class Step:
-    minute: str                     # when it starts in a 60-minute session
+    minute: str                     # when it starts; the clock runs from the first step after the intro
     title: str
     what: str = ""                  # shown before the command runs
     what_saved: str = ""            # the same for the live step when it shows saved answers
@@ -67,13 +67,13 @@ STEPS = (
         "Wynik porównamy z ocenami zrobionymi wcześniej, więc zobaczymy też, gdzie model się myli.",
         "Potem zrobisz to samo u siebie, za darmo i bez zakładania konta. Poczta zostaje na twoim komputerze.",
     ), look="Skrzynka jest zmyślona. Prawdziwej poczty tu nie ma."),
-    Step("0:03", "Trzy myśli na start", points=(
+    Step("0:00", "Trzy myśli na start", points=(
         "Zacznij od pracy, którą robisz często i której wynik i tak sprawdzasz. Poczta spełnia oba warunki.",
         "Podziel role. Skrypt liczy, model ocenia, człowiek zatwierdza.",
         "Oddaj całość dopiero wtedy, gdy model zda sprawdzian na przykładach, które sprawdził człowiek.",
     ), look="Najpierw zobaczysz, z czego zbudowany jest taki sprawdzian, a potem puścimy go na żywo."),
     # How the test is built: the files, the data, the description, the code.
-    Step("0:06", "Z czego składa się ten test", picture=r"""
+    Step("0:00", "Z czego składa się ten test", picture=r"""
   probka.jsonl ───┐
                   ├──►  segreguj.py  ◄──►  model na tym komputerze
   prompt.toml ────┘          │
@@ -87,7 +87,7 @@ STEPS = (
         "wzorzec.jsonl: dobre odpowiedzi do tych 60 maili. Model ich nie widzi.",
         "segreguj.py: program. Czyta maile, pyta model, stosuje próg i porównuje wynik ze wzorcem.",
     ), look="Każdy z tych plików otworzysz w zwykłym notatniku. Zaraz zajrzymy do wszystkich czterech."),
-    Step("0:08", "Skąd są te maile", points=(
+    Step("0:01", "Skąd są te maile", points=(
         "W październiku Claude, podłączony do Gmaila, pobrał 60 maili z prawdziwej skrzynki firmowej: "
         "nadawcę, temat i początek treści.",
         "Część była wylosowana, a część to maile ważne albo takie, na które właściciel odpisał. "
@@ -96,7 +96,7 @@ STEPS = (
         "Osobny skrypt sprawdził, że nie zostały prawdziwe nazwy, telefony, kwoty ani linki.",
         "Na co dzień te same trzy pola przychodzą prosto ze skrzynki. Dziś program czyta je z pliku.",
     ), look="Treść jest zmyślona, ale każdy z tych maili ma pierwowzór w prawdziwej skrzynce."),
-    Step("0:10", "Dane testowe: jeden mail w dwóch plikach",
+    Step("0:02", "Dane testowe: jeden mail w dwóch plikach",
          "Jeden wiersz pliku to jeden mail. Numer łączy mail z jego dobrą odpowiedzią. "
          "fragment.py tylko wyświetla kawałek pliku.",
          command="python fragment.py probka.jsonl:demo-07 wzorzec.jsonl:demo-07",
@@ -107,11 +107,11 @@ STEPS = (
              "w tym przy wszystkich do działania.",
          ),
          look="Dobra odpowiedź to: do zrobienia. Okres próbny sam zamieni się w płatny, jeśli nikt go nie anuluje."),
-    Step("0:12", "Dane testowe: cała skrzynka",
+    Step("0:04", "Dane testowe: cała skrzynka",
          "Wszystkie 60 maili, policzone według wzorca.",
          command="python segreguj.py skrzynka",
          look="Tylko 6 maili z 60 wymaga działania. Najdroższy błąd to taki mail schowany wśród powiadomień i promocji."),
-    Step("0:14", "prompt.toml: opis jednej kategorii",
+    Step("0:05", "prompt.toml: opis jednej kategorii",
          "Takich opisów jest sześć, po jednym na kategorię. Są po angielsku, bo taką wersję zmierzyliśmy.",
          command="python fragment.py prompt.toml:do_zrobienia",
          points=(
@@ -119,11 +119,11 @@ STEPS = (
              "do_dzialania = true: w sprawdzianie taki mail liczy się jako ważny.",
          ),
          look="Tu siedzi wiedza o firmie. Gdy u ciebie jest inaczej, zmieniasz zdanie w tym pliku, a program zostaje bez zmian."),
-    Step("0:16", "prompt.toml: trzy pytania",
+    Step("0:06", "prompt.toml: trzy pytania",
          "Do opisu kategorii dochodzą trzy pytania, na które model odpowiada tak albo nie.",
          command="python segreguj.py prompt --mail demo-07 --tylko pytania",
          look="Model odpowiada jedną literą i trzy razy Y albo N. Trzecie pytanie, czy napisał to człowiek, to nasz bezpiecznik."),
-    Step("0:18", "segreguj.py: co z maila trafia do modelu",
+    Step("0:07", "segreguj.py: co z maila trafia do modelu",
          "Ten fragment składa tekst, który model dostaje o każdym mailu.",
          command="python fragment.py segreguj.py:SNIPPET_LIMIT segreguj.py:STATE_TEMPLATE segreguj.py:build_state",
          points=(
@@ -131,7 +131,7 @@ STEPS = (
              "plain zamienia kody w rodzaju &amp; na zwykłe znaki i usuwa znaki niewidoczne.",
          ),
          look="Tu ustalasz, ile model wie o mailu. Reszta wiadomości do niego nie trafia."),
-    Step("0:20", "segreguj.py: skąd bierze się pewność",
+    Step("0:08", "segreguj.py: skąd bierze się pewność",
          "Kategorie mają litery od A do F. Zanim model napisze literę, liczy prawdopodobieństwo każdej z nich.",
          command="python fragment.py segreguj.py:_shares",
          points=(
@@ -139,7 +139,7 @@ STEPS = (
              "Ostatni wiersz dzieli je przez sumę. Udział wybranej litery to pewność.",
          ),
          look="Pewność mówi, jak bardzo model waha się między kategoriami. Czy ma rację, sprawdza dopiero wzorzec."),
-    Step("0:22", "segreguj.py: kto podejmuje decyzję",
+    Step("0:09", "segreguj.py: kto podejmuje decyzję",
          "Model podał kategorię i pewność. O tym, co stanie się z mailem, decyduje ten fragment.",
          command="python fragment.py segreguj.py:decide",
          points=(
@@ -148,7 +148,7 @@ STEPS = (
              "else: każdy inny mail dostaje kategorię automatem.",
          ),
          look="Oba progi ustawiasz ty, a nie model."),
-    Step("0:24", "segreguj.py: kiedy ważny mail jest bezpieczny",
+    Step("0:10", "segreguj.py: kiedy ważny mail jest bezpieczny",
          "Na koniec program porównuje decyzje ze wzorcem. Najważniejsza zasada dotyczy 6 maili do działania.",
          command="python fragment.py segreguj.py:is_caught",
          points=(
@@ -156,60 +156,60 @@ STEPS = (
              "Model sam dał mu kategorię do działania: też jest bezpieczny.",
          ),
          look="W każdym innym przypadku ważny mail przepadł i program wypisze jego numer."),
-    Step("0:26", "Model ocenia całą skrzynkę",
+    Step("0:11", "Model ocenia całą skrzynkę",
          "Model oceni teraz 60 maili, jeden po drugim. Na tym komputerze trwa to 2–3 minuty. Internet nie jest potrzebny.",
          what_saved="Model ocenił te 60 maili wcześniej, tym samym programem. Tu czytamy zapisane odpowiedzi.",
          command=f"python segreguj.py uruchom --out {LIVE}",
          look="Na dole stoi wynik. Pierwsza liczba do zapamiętania: ile z 6 ważnych maili złapaliśmy."),
-    Step("0:32", "Te maile czyta człowiek",
+    Step("0:14", "Te maile czyta człowiek",
          "Tylko te, których model nie oddał automatem. W nawiasie stoi powód.",
          command="python segreguj.py wynik {odp} --pokaz czlowiek",
          look="Są dwa powody: model nie był pewny albo zadziałał bezpiecznik."),
-    Step("0:34", "Model się waha",
+    Step("0:15", "Model się waha",
          "Mail, przy którym model wybrał złą kategorię, ale nie był jej pewny.",
          command="python segreguj.py mail {niepewny} --odpowiedzi {odp}",
          look="Model się pomylił i sam pokazał, że nie jest pewny. Dlatego mail trafił do człowieka. Tak ma działać próg."),
-    Step("0:36", "Bezpiecznik",
+    Step("0:16", "Bezpiecznik",
          "Mail, który według modelu jest szumem, ale mógł go napisać człowiek.",
          command="python segreguj.py mail {bezpiecznik} --odpowiedzi {odp}",
          look="Model jest pewny i ma rację, a mail i tak czyta człowiek, bo brzmi, jakby ktoś napisał go osobiście. "
               "Wolę przeczytać jeden taki mail za dużo, niż przegapić klienta."),
-    Step("0:38", "Model jest pewny i się myli",
+    Step("0:17", "Model jest pewny i się myli",
          "Ważny mail, który przeszedł automatem w złe miejsce.",
          command="python segreguj.py mail {przeoczony} --odpowiedzi {odp}",
          look="To najdroższy błąd. Ktoś musi się tym zająć, a model był pewny, że nie trzeba nic robić, "
               "więc próg go przepuścił."),
-    Step("0:42", "Ile kosztuje wyższy próg",
+    Step("0:18", "Ile kosztuje wyższy próg",
          "Te same odpowiedzi modelu, zmienia się tylko próg. Model nie jest pytany drugi raz.",
          command="python segreguj.py progi {odp} --progi 0.5 0.6 0.7 0.8 0.9 0.95 0.99",
          look="Czytasz coraz więcej, a ważnych maili przybywa powoli. "
               "Wybierz najniższy próg, przy którym zgadzasz się na ostatnią kolumnę."),
-    Step("0:47", "Czego próg nie naprawi", points=(
+    Step("0:19", "Czego próg nie naprawi", points=(
         "Próg chroni przed modelem, który się waha.",
         "Przed modelem, który jest pewny i się myli, próg nie chroni.",
         "Wtedy poprawiasz opis kategorii, pokazujesz modelowi więcej treści albo bierzesz lepszy model.",
     ), look="Czy pomogło, powie ten sam sprawdzian, puszczony jeszcze raz."),
-    Step("0:50", "Ten sam sprawdzian na płatnym modelu",
+    Step("0:20", "Ten sam sprawdzian na płatnym modelu",
          "Te same maile i ten sam opis kategorii. Jev, płatny model w sieci, odpowiedział wcześniej, a tu czytamy zapisany plik.",
          command=f"python segreguj.py porownaj {{odp}} {PAID}",
          look="Darmowy model trzyma pocztę na twoim komputerze. Płatny dostaje ją przez sieć. "
          "Resztę rozstrzygają liczby z tabeli, najlepiej policzone na twoich mailach."),
-    Step("0:55", "Teraz ty: co zainstalować", points=(
+    Step("0:22", "Teraz ty: co zainstalować", points=(
         "Repozytorium z tym pokazem: github.com/200iqlabs/triaz-poczty",
         "Python 3.11 albo nowszy: python.org",
         "Ollama, darmowy program do uruchamiania modeli: ollama.com/download",
         f"Model, około 3,3 GB. W terminalu wpisz: ollama pull {sg.LOCAL_MODEL}",
     ), look="Na laptopie bez karty graficznej jeden mail może trwać kilkanaście sekund, więc zacznij od pięciu."),
-    Step("0:57", "Czy model jest na miejscu",
+    Step("0:23", "Czy model jest na miejscu",
          "Lista modeli pobranych na ten komputer.",
          command="ollama list",
          look=f"Gdy widzisz tu {sg.LOCAL_MODEL}, możesz zaczynać."),
-    Step("0:58", "Teraz ty: pierwsze komendy", points=(
+    Step("0:24", "Teraz ty: pierwsze komendy", points=(
         "python pokaz.py  → ten sam pokaz, krok po kroku",
         "python segreguj.py uruchom --limit 5  → pierwsze pięć maili",
         "folder cwiczenia  → egzamin dla modelu, a potem triaż twojej poczty",
     ), look="Każde ćwiczenie ma gotowy prompt do wklejenia w Claude albo ChatGPT."),
-    Step("1:00", "Pytania"),
+    Step("0:25", "Pytania"),
 )
 
 
