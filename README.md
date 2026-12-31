@@ -177,3 +177,7 @@ python -m pytest tests -q
 Testy podstawiają połączenie z modelem, więc nie potrzebują klucza i nic nie kosztują.
 Kilka testów porównuje skrypt z pełnym narzędziem, z którego powstał; poza tamtym
 repozytorium są pomijane.
+
+## Licencja
+
+MIT, plik `LICENSE`. Możesz używać, zmieniać i rozpowszechniać, także komercyjnie, z zachowaniem informacji o autorze.
